@@ -20,3 +20,7 @@ The graphical compiler is not digitally signed; Windows may show a warning.
 The compiler code is included for clarity. The tool has been built
 on Linux as PE x64; it didn't run on Windows. The right application
 C# will be compiled on your computer, it was not compiled here.
+
+It also offers open source versions
+
+*Made by AI
