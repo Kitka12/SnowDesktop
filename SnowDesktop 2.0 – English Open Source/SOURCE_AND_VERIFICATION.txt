@@ -1,0 +1,53 @@
+SNOWDESKTOP 2.0 — Source code and verification materials
+
+PACKAGE CONTENTS
+SnowDesktop.cs                 Full C# application source.
+Builder.c                      Full C source of the optional GUI builder.
+Create_SnowDesktop.exe         Newly built English GUI builder (x64).
+README.txt                      Usage and security notes.
+build/Build_SnowDesktop.cmd     Transparent application build script.
+build/*.def                     Import declarations for the native builder.
+analysis/PE_Imports.txt          PE headers and imports from the new builder.
+analysis/Disassembly_x64.txt    Static disassembly of the new builder.
+SHA256SUMS.txt                  SHA-256 checksums (excluding itself).
+
+INSPECT THE SOURCE
+Open the .cs, .c, .cmd, .def and .txt files in a text editor. The EXE is
+binary; the imports and disassembly are included for static inspection.
+
+BUILD THE APPLICATION WITHOUT THE OPTIONAL GUI BUILDER
+1. Extract the ZIP and close any running copy of SnowDesktop.
+2. Inspect SnowDesktop.cs and build/Build_SnowDesktop.cmd.
+3. Run build\Build_SnowDesktop.cmd from a Windows command prompt.
+   The script calls the installed Microsoft .NET Framework 4.x compiler.
+   It does not download anything or automatically launch the result.
+4. SnowDesktop.exe will appear in the main folder. It is a GUI application
+   and does not open a terminal during normal operation.
+
+BUILD THE OPTIONAL GUI BUILDER FROM SOURCE
+In an x64 Native Tools Command Prompt for Visual Studio, from this folder:
+  cl /nologo /TC /c /O2 /GS- /Zl Builder.c /FoBuilder.obj
+  link /nologo /SUBSYSTEM:WINDOWS /MACHINE:X64 /ENTRY:entry /NODEFAULTLIB /OUT:Create_SnowDesktop_local.exe Builder.obj kernel32.lib user32.lib
+This alternative requires the C/C++ tools and Windows SDK and has not been
+tested here. Its output may differ from the distributed executable.
+
+The included GUI builder was compiled on Linux using Clang and LLD with
+Windows x64 import libraries corresponding to the included .def files:
+  clang --target=x86_64-pc-windows-msvc -O2 -ffreestanding -fno-stack-protector -c Builder.c -o Builder.obj
+  lld-link /subsystem:windows /machine:x64 /entry:entry /nodefaultlib /out:Create_SnowDesktop.exe Builder.obj kernel32.lib user32.lib
+
+VERIFY THE FILES
+In PowerShell: Get-FileHash .\Create_SnowDesktop.exe -Algorithm SHA256
+Compare the result with SHA256SUMS.txt. The new English builder differs
+from the earlier Polish builder, whose SHA-256 was:
+a23aeb8f7ca463079ce2bcdc64cd3f397d871ed0147c6af70db3b6e12e5257af
+The earlier builder received 4/65 detections on VirusTotal. This does not
+establish whether either binary is safe. The English builder has not been
+submitted to VirusTotal. Do not disable your antivirus.
+
+LIMITATIONS
+The final SnowDesktop.exe created on the user's Windows computer is not
+included because that binary is unavailable here. It can be built from
+the included C# source. The English builder was compiled and inspected
+statically, but no Windows runtime test or complete security audit was
+performed. Static analysis and file hashes are not proof of safety.
